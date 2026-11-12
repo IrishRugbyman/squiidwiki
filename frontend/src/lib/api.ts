@@ -16,8 +16,13 @@ export class ApiError extends Error {
 }
 
 async function parseError(res: Response): Promise<ApiError> {
-  const body = await res.json().catch(() => null)
-  let message: string = res.statusText
+  return buildApiError(res.status, res.statusText, await res.json().catch(() => null))
+}
+
+/** The `ApiError` for a failed response, from its status and already-parsed body.
+ *  Shared by `fetch` and by the XHR upload in `lib/depot.ts`. */
+export function buildApiError(status: number, statusText: string, body: unknown): ApiError {
+  let message: string = statusText
   let code: string | undefined
   if (body && typeof body === 'object') {
     const rec = body as Record<string, unknown>
@@ -29,7 +34,7 @@ async function parseError(res: Response): Promise<ApiError> {
     if (typeof rec.code === 'string') code = rec.code
   }
   return new ApiError(
-    res.status, message, code,
+    status, message, code,
     body && typeof body === 'object' ? (body as Record<string, unknown>) : null,
   )
 }
@@ -70,7 +75,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 // just-revoked token, 401s, and wipes the session. Share one in-flight call instead.
 let refreshInFlight: Promise<boolean> | null = null
 
-function tryRefresh(): Promise<boolean> {
+export function tryRefresh(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       const res = await fetch(`${BASE}/auth/refresh`, { method: 'POST', credentials: 'include' })

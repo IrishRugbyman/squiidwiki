@@ -83,6 +83,7 @@ from app.routers.audit import router as audit_router  # noqa: E402
 from app.routers.business import router as business_router  # noqa: E402
 from app.routers.citation import router as citation_router  # noqa: E402
 from app.routers.court_case import router as court_case_router  # noqa: E402
+from app.routers.depot import router as depot_router  # noqa: E402
 from app.routers.gang import router as gang_router  # noqa: E402
 from app.routers.gang_set import router as gang_set_router  # noqa: E402
 from app.routers.history import router as history_router  # noqa: E402
@@ -115,5 +116,6 @@ app.include_router(history_router, prefix="/api/v1")
 app.include_router(admin_router, prefix="/api/v1")
 app.include_router(research_note_router, prefix="/api/v1")
 app.include_router(media_router, prefix="/api/v1")
+app.include_router(depot_router, prefix="/api/v1")
 app.include_router(mdoc_router, prefix="/api/v1")
 app.include_router(search_router, prefix="/api/v1")

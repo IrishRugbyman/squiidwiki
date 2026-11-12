@@ -43,6 +43,7 @@ export const GO_TO_SHORTCUTS: GoToShortcut[] = [
   { keys: 'g c', to: '/$universe/calendar', label: 'Calendar' },
   { keys: 'g t', to: '/$universe/timeline', label: 'Timeline' },
   { keys: 'g n', to: '/$universe/research', label: 'Research' },
+  { keys: 'g u', to: '/$universe/depot', label: 'Drop box' },
 ]
 
 // Shared so single-key shortcuts (like `e`) can ignore presses inside the `g`-prefix window.

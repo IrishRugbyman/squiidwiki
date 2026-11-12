@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +31,11 @@ class Settings(BaseSettings):
     # state, not a misconfiguration: /mdoc/lookup then fails with a 502 that
     # says so, and /mdoc/parse still works on HTML the caller supplies.
     mdoc_proxy: str = ""
+
+    # Where POST /depot lands a batch of photos, PDFs and videos: a folder outside
+    # this repo (the research tree is private, this one is public). Unset means the
+    # drop is switched off (503), never open somewhere by default.
+    depot_dir: Path | None = None
 
 
 settings = Settings()

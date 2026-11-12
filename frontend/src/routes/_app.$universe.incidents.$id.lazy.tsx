@@ -1,5 +1,5 @@
 import { createLazyFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { CheckCircle2, FileText, MapPin, MoreHorizontal, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react'
+import { CheckCircle2, FileText, Inbox, MapPin, MoreHorizontal, Pencil, Plus, Trash2, UserPlus, Users } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { DetailViewTabs, HistoryPanel, type DetailView } from '@/components/history/HistoryPanel'
@@ -221,6 +221,18 @@ function IncidentDetailPage() {
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => setAddingParticipant(true)}><UserPlus className="mr-2 h-3.5 w-3.5" />Add participant</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setAddingSource(true)}><FileText className="mr-2 h-3.5 w-3.5" />Cite a source</DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() =>
+                        universe &&
+                        navigate({
+                          to: '/$universe/depot',
+                          params: { universe: universe.slug },
+                          search: { member: undefined, set: undefined, incident: incident.id },
+                        })
+                      }
+                    >
+                      <Inbox className="mr-2 h-3.5 w-3.5" />Send a file
+                    </DropdownMenuItem>
                     {user?.global_role === 'ADMIN' && (
                       <>
                         <DropdownMenuSeparator />

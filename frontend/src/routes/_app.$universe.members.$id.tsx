@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import {
   AlertTriangle, ChevronRight, Copy, Download, ExternalLink, GitFork,
-  GitMerge, MoreHorizontal, Pencil, Plus, Rat, Skull, Trash2, X,
+  GitMerge, Inbox, MoreHorizontal, Pencil, Plus, Rat, Skull, Trash2, X,
 } from 'lucide-react'
 import { FacebookIcon, InstagramIcon, TwitterIcon } from '@/components/icons/SocialIcons'
 import { lazy, Suspense, useMemo, useState } from 'react'
@@ -668,6 +668,19 @@ function MemberDetailPage() {
                     <DropdownMenuContent align="end" className="w-48">
                       <DropdownMenuItem onSelect={() => setCreatingIncident(true)} className="gap-2">
                         <Plus className="h-3.5 w-3.5" />Add incident
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          universe &&
+                          navigate({
+                            to: '/$universe/depot',
+                            params: { universe: universe.slug },
+                            search: { member: member.id, set: undefined, incident: undefined },
+                          })
+                        }
+                        className="gap-2"
+                      >
+                        <Inbox className="h-3.5 w-3.5" />Send a file
                       </DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => setDuplicating(true)} className="gap-2">
                         <Copy className="h-3.5 w-3.5" />Duplicate

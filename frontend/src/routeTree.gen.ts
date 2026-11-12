@@ -21,6 +21,7 @@ import { Route as AppAdminUsersRouteImport } from './routes/_app.admin.users'
 import { Route as AppAdminGangsRouteImport } from './routes/_app.admin.gangs'
 import { Route as AppUniverseTimelineRouteImport } from './routes/_app.$universe.timeline'
 import { Route as AppUniverseMapRouteImport } from './routes/_app.$universe.map'
+import { Route as AppUniverseDepotRouteImport } from './routes/_app.$universe.depot'
 import { Route as AppUniverseCalendarRouteImport } from './routes/_app.$universe.calendar'
 import { Route as AppUniverseAnomaliesRouteImport } from './routes/_app.$universe.anomalies'
 import { Route as AppUniverseSourcesIndexRouteImport } from './routes/_app.$universe.sources.index'
@@ -105,6 +106,13 @@ const AppUniverseMapRoute = AppUniverseMapRouteImport.update({
   getParentRoute: () => AppUniverseRoute,
 } as any).lazy(() =>
   import('./routes/_app.$universe.map.lazy').then((d) => d.Route),
+)
+const AppUniverseDepotRoute = AppUniverseDepotRouteImport.update({
+  id: '/depot',
+  path: '/depot',
+  getParentRoute: () => AppUniverseRoute,
+} as any).lazy(() =>
+  import('./routes/_app.$universe.depot.lazy').then((d) => d.Route),
 )
 const AppUniverseCalendarRoute = AppUniverseCalendarRouteImport.update({
   id: '/calendar',
@@ -272,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/universes': typeof AppUniversesRoute
   '/$universe/anomalies': typeof AppUniverseAnomaliesRoute
   '/$universe/calendar': typeof AppUniverseCalendarRoute
+  '/$universe/depot': typeof AppUniverseDepotRoute
   '/$universe/map': typeof AppUniverseMapRoute
   '/$universe/timeline': typeof AppUniverseTimelineRoute
   '/admin/gangs': typeof AppAdminGangsRoute
@@ -307,6 +316,7 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/$universe/anomalies': typeof AppUniverseAnomaliesRoute
   '/$universe/calendar': typeof AppUniverseCalendarRoute
+  '/$universe/depot': typeof AppUniverseDepotRoute
   '/$universe/map': typeof AppUniverseMapRoute
   '/$universe/timeline': typeof AppUniverseTimelineRoute
   '/admin/gangs': typeof AppAdminGangsRoute
@@ -345,6 +355,7 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/$universe/anomalies': typeof AppUniverseAnomaliesRoute
   '/_app/$universe/calendar': typeof AppUniverseCalendarRoute
+  '/_app/$universe/depot': typeof AppUniverseDepotRoute
   '/_app/$universe/map': typeof AppUniverseMapRoute
   '/_app/$universe/timeline': typeof AppUniverseTimelineRoute
   '/_app/admin/gangs': typeof AppAdminGangsRoute
@@ -383,6 +394,7 @@ export interface FileRouteTypes {
     | '/universes'
     | '/$universe/anomalies'
     | '/$universe/calendar'
+    | '/$universe/depot'
     | '/$universe/map'
     | '/$universe/timeline'
     | '/admin/gangs'
@@ -418,6 +430,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$universe/anomalies'
     | '/$universe/calendar'
+    | '/$universe/depot'
     | '/$universe/map'
     | '/$universe/timeline'
     | '/admin/gangs'
@@ -455,6 +468,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/$universe/anomalies'
     | '/_app/$universe/calendar'
+    | '/_app/$universe/depot'
     | '/_app/$universe/map'
     | '/_app/$universe/timeline'
     | '/_app/admin/gangs'
@@ -572,6 +586,13 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/$universe/map'
       preLoaderRoute: typeof AppUniverseMapRouteImport
+      parentRoute: typeof AppUniverseRoute
+    }
+    '/_app/$universe/depot': {
+      id: '/_app/$universe/depot'
+      path: '/depot'
+      fullPath: '/$universe/depot'
+      preLoaderRoute: typeof AppUniverseDepotRouteImport
       parentRoute: typeof AppUniverseRoute
     }
     '/_app/$universe/calendar': {
@@ -741,6 +762,7 @@ declare module '@tanstack/react-router' {
 interface AppUniverseRouteChildren {
   AppUniverseAnomaliesRoute: typeof AppUniverseAnomaliesRoute
   AppUniverseCalendarRoute: typeof AppUniverseCalendarRoute
+  AppUniverseDepotRoute: typeof AppUniverseDepotRoute
   AppUniverseMapRoute: typeof AppUniverseMapRoute
   AppUniverseTimelineRoute: typeof AppUniverseTimelineRoute
   AppUniverseIndexRoute: typeof AppUniverseIndexRoute
@@ -770,6 +792,7 @@ interface AppUniverseRouteChildren {
 const AppUniverseRouteChildren: AppUniverseRouteChildren = {
   AppUniverseAnomaliesRoute: AppUniverseAnomaliesRoute,
   AppUniverseCalendarRoute: AppUniverseCalendarRoute,
+  AppUniverseDepotRoute: AppUniverseDepotRoute,
   AppUniverseMapRoute: AppUniverseMapRoute,
   AppUniverseTimelineRoute: AppUniverseTimelineRoute,
   AppUniverseIndexRoute: AppUniverseIndexRoute,

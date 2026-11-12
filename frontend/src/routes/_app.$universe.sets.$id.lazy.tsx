@@ -1,5 +1,5 @@
 import { createLazyFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { Activity, Copy, Download, GitFork, History as HistoryIcon, Image as ImageIcon, ListTree, MapPin, MoreHorizontal, Pencil, Plus, Search, ShieldAlert, Swords, Trash2, UserPlus, Users, X } from 'lucide-react'
+import { Activity, Copy, Download, GitFork, History as HistoryIcon, Image as ImageIcon, Inbox, ListTree, MapPin, MoreHorizontal, Pencil, Plus, Search, ShieldAlert, Swords, Trash2, UserPlus, Users, X } from 'lucide-react'
 import { useEffect, useMemo, useState, lazy, Suspense } from 'react'
 import { toast } from 'sonner'
 import {
@@ -700,6 +700,18 @@ function SetDetailPage() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={() => setAddingMember(true)}><UserPlus className="mr-2 h-3.5 w-3.5" />Add member</DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() =>
+                      universe &&
+                      navigate({
+                        to: '/$universe/depot',
+                        params: { universe: universe.slug },
+                        search: { member: undefined, set: set.id, incident: undefined },
+                      })
+                    }
+                  >
+                    <Inbox className="mr-2 h-3.5 w-3.5" />Send a file
+                  </DropdownMenuItem>
                   {!isReserved && (
                     <DropdownMenuItem onClick={() => setAddingRel(true)}><Swords className="mr-2 h-3.5 w-3.5" />Add ally or enemy</DropdownMenuItem>
                   )}

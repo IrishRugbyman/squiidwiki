@@ -23,6 +23,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **People in a photo** (`media_member`, migration `53921e33fe68`, 2026-10-13): a photo keeps its one owner and can also be linked to the members who appear in it, with `position` left to right or null when the order is unknown. `PUT /media/{id}/people` replaces the list (the photo's own member, duplicates and other universes are refused); `GET /media/appears-in?member_id=` feeds the member page's "Appears in" strip, each item carrying its owner for the back-link. Research writes it with `wiki media tag`, which merges. Municipality photos can be tagged only in prod mode.
 - For the `media.kind` SQLModel typing quirk and the `attach_primary_photos()` Pydantic v2 workaround, see `backend/CLAUDE.md`.
 
+## Drop box (private file inbox, not media)
+
+`POST /api/v1/depot` (`app/routers/depot.py`, page `/$universe/depot`, shortcut `g u`) takes photos, PDFs and videos from any logged-in account and writes them **to disk**, in the folder `DEPOT_DIR` names in `.env` (the private research tree's `depot/`). It touches neither R2 nor the database beyond checking that the universe and the optional member, set or incident the batch is about exist, so there is no table and no migration, and the files are research material to be filed by hand, not wiki media. Without `DEPOT_DIR` the route is a 503, never open.
+
+- **One request is one batch**: a timestamped folder with `meta.json` plus an entry in `JOURNAL.md`; any refusal removes the whole folder. Types are checked by extension *and* first bytes (a `.pdf` holding JPEG bytes is a 415). The filing rules are in the research tree's `depot/README.md`.
+- **A request is capped at 90 MiB because Cloudflare refuses a body over 100 MB** before nginx sees it (measured 2026-11-12: 90 MB through, 120 MB got Cloudflare's own 413 page). `lib/depot.ts` splits a bigger selection into several requests (`planRequests`, `uploadDepotBatches`); a single file over 90 MiB is refused on the page. Raising `client_max_body_size` in the vhost's `location = /api/v1/depot` block does not lift this.
+- Frontend upload uses `XMLHttpRequest` (for the progress bar), not `fetch`, so it carries its own 401 refresh-and-retry (`uploadDepot`). In Vitest, msw cannot hand a multipart body back with its file names (jsdom's `File` arrives as `blob`): tests read the `FormData` the code built with `test/captureSends.ts` instead.
+
 ## Hard rules
 
 - **NEVER MODIFY DATA IN PROD DB** without explicit instruction. The exception currently baked in is municipalities (see Architecture → DB toggle).

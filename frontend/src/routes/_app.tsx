@@ -8,6 +8,7 @@ import {
   Flag,
   Globe,
   Home,
+  Inbox,
   Map,
   MapPin,
   Menu,
@@ -73,6 +74,7 @@ const NAV_ITEMS = [
   { to: '/$universe/calendar', icon: CalendarDays, label: 'Calendar' },
   { to: '/$universe/timeline', icon: Clock, label: 'Timeline' },
   { to: '/$universe/research', icon: NotebookText, label: 'Research' },
+  { to: '/$universe/depot', icon: Inbox, label: 'Drop box' },
 ] as const
 
 const ADMIN_NAV_ITEMS = [
