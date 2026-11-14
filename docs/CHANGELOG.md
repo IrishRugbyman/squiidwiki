@@ -6,6 +6,19 @@ here ships, its line comes out of that file.
 
 ---
 
+## 2026-11-14 - OTIS: a probationer's office is never a spell
+
+`derive_spells` falls back to the Status block when a profile has no prison
+sentence, so a prisoner whose sentence markup did not parse still imports
+something. It also fired for a probationer, whose Status block names the
+supervising office: an open, dateless spell at a probation/parole office, which
+the member page reads as time served. Two such rows had reached prod through the
+nightly custody watch and were deleted. The fallback now never runs for an
+offender OTIS calls a Probationer or Parolee; a parolee's real prison sentences
+come from the sentence rows as before. Two tests.
+
+---
+
 ## 2026-10-04 - Incidents can move to another universe
 
 An incident belongs to the universe it happened in, and a state that gets its own

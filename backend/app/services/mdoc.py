@@ -325,6 +325,10 @@ def _max_term_days(sentence: MdocSentence) -> float:
     return float(sum(int(n) * _UNIT_DAYS[u.lower()] for n, u in _TERM_UNIT.findall(raw)))
 
 
+# OTIS statuses for someone under supervision in the community, not in custody.
+_SUPERVISED_STATUSES = frozenset({"probationer", "parolee"})
+
+
 def derive_spells(profile: MdocProfile) -> list[MdocSpell]:
     """Turn an OTIS profile into incarceration spells, one per prison sentence.
 
@@ -353,7 +357,11 @@ def derive_spells(profile: MdocProfile) -> list[MdocSpell]:
     if not prison:
         # Nothing usable in the sentence sections - either the offender has none
         # or OTIS changed that markup. Fall back to the Status block so a
-        # currently-serving prisoner still imports something.
+        # currently-serving prisoner still imports something. Never for someone
+        # OTIS calls a probationer or parolee: their Status block names the
+        # supervising office, and a spell there reads as time served.
+        if (profile.status or "").strip().casefold() in _SUPERVISED_STATUSES:
+            return []
         if profile.earliest_release_date or profile.max_discharge_date or profile.facility:
             return [
                 MdocSpell(

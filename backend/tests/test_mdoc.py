@@ -496,6 +496,22 @@ class TestDeriveSpells:
         assert spell.from_date is None
         assert spell.case_id is None
 
+    @pytest.mark.parametrize("status", ["Probationer", "Parolee"])
+    def test_a_supervised_offenders_office_never_falls_back_to_a_spell(self, status):
+        """Supervision is not custody, so its office is not a facility.
+
+        A probationer with one active probation term and no prison time has
+        no prison sentence to read, and the fallback used to make an open,
+        dateless spell at "Wayne/Detroit Metro District/Prob/Par/REP" from
+        the Status block: time served, on the page, for a man who served none.
+        """
+        prof = _profile(
+            [_sentence(kind="probation", active=True)],
+            status=status,
+            facility="Wayne/Detroit Metro District/Prob/Par/REP",
+        )
+        assert derive_spells(prof) == []
+
     def test_a_probation_only_profile_yields_nothing(self):
         """The shape that looks like a bug and is not.
 
