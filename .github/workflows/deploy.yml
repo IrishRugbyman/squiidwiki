@@ -4,8 +4,34 @@ on:
   push:
     branches: [master]
 
+# Two pushes in quick succession must not interleave the gate, the merge and the restart.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
+  # Self-contained, so it runs on a GitHub runner. The backend suite needs PostgreSQL and
+  # the repo's .env, so it gates the deploy on the VPS instead (below).
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Type-check and build
+        run: npm run build
+      - name: Unit tests
+        run: npx vitest run
+
   deploy:
+    needs: frontend
     runs-on: ubuntu-latest
     steps:
       - name: Deploy to VPS
@@ -14,12 +40,51 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
+          # The default is 10m. The backend suite alone takes over 5m and may queue behind
+          # another `heavy` job.
+          command_timeout: 45m
           script: |
-            set -e
-            cd ~/squiidape/squiidwiki
-            git pull origin master
+            set -euo pipefail
+            export PATH="$HOME/.local/bin:$PATH"
+            REPO="$HOME/squiidape/squiidwiki"
+            cd "$REPO"
+            git fetch --quiet origin master
+
+            echo "=== Gate: backend suite ==="
+            # The live checkout can sit on another branch (it was on `refactor` on
+            # 2026-12-20), so test what will really go live: its HEAD plus origin/master.
+            GATE="$(dirname "$REPO")/.squiidwiki-gate"
+            drop_gate() { git -C "$REPO" worktree remove --force "$GATE" 2>/dev/null || true; }
+            drop_gate
+            trap drop_gate EXIT
+            git worktree add --quiet --detach "$GATE" HEAD
+            git -C "$GATE" merge --quiet --no-edit origin/master
+            REV=$(git -C "$GATE" rev-parse HEAD)
+            echo "testing $REV"
+            # Its own venv, so new requirements are tested before the live venv changes.
+            VENV="$HOME/.venvs/squiidwiki-gate-venv"
+            [ -x "$VENV/bin/python" ] || uv venv --quiet --python 3.12 "$VENV"
+            uv pip install --quiet --python "$VENV/bin/python" -r "$GATE/backend/requirements-dev.txt"
+            ln -s "$REPO/.env" "$GATE/.env"
+            (
+              cd "$GATE/backend"
+              export PYTHONPATH="$PWD" DEPOT_DIR="$GATE/.depot" MDOC_PROXY=
+              export R2_ENDPOINT_URL= R2_ACCESS_KEY_ID= R2_SECRET_ACCESS_KEY= R2_BUCKET_PROD= R2_BUCKET_TEST=
+              # The suite must not be able to reach production: the prod URL becomes the test one.
+              DATABASE_URL_PROD=$("$VENV/bin/python" -c '
+            from app.core.config import settings as s
+            assert s.database_url_test != s.database_url_prod, "test and prod databases are the same"
+            print(s.database_url_test)')
+              export DATABASE_URL_PROD
+              heavy "$VENV/bin/python" -m pytest -q -x -p no:cacheprovider
+            )
 
             echo "=== Backend ==="
+            # The commit that was tested, not whatever was pushed since.
+            git merge --ff-only --quiet "$REV"
+            if [ "$(git rev-parse HEAD)" != "$REV" ] || ! git diff --quiet HEAD; then
+              echo "WARNING: the live checkout has local work the gate did not test"
+            fi
             cd backend
             .venv/bin/pip install -r requirements.txt -q
             sudo systemctl restart squiidwiki
@@ -29,5 +94,11 @@ jobs:
             npm ci --silent
             npm run build
 
-            echo "=== Done ==="
+            echo "=== Health ==="
+            for _ in $(seq 1 30); do
+              curl -sf -o /dev/null http://127.0.0.1:8001/health && break
+              sleep 1
+            done
             systemctl is-active squiidwiki
+            curl -sf -o /dev/null http://127.0.0.1:8001/health
+            echo "deployed $REV"
