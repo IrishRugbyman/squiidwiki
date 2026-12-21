@@ -19,9 +19,9 @@ The live wiki runs from `/home/lbzgiu/squiidape/squiidwiki` on branch `refactor`
   belongs to pytest (its fixtures `create_all` into it). This skill makes its own
   database, `squiidwiki_verify_<id>`, and drops it at the end.
 - The app reads `DATABASE_URL_PROD` for everything, auth included (`_active_db` starts
-  at `"prod"` in `backend/app/core/database.py`), and `seed.py` without exactly `--test`
-  writes to whatever that names. So both URLs are overridden to the verify database,
-  and step 3 checks the override **before any write**.
+  at `"prod"` in `backend/app/core/database.py`), and `seed.py --test` empties every
+  table of `DATABASE_URL_TEST`. So both URLs are overridden to the verify database, and
+  step 3 checks the override **before any write**.
 - R2 credentials are blanked (uploads would land in the one real bucket), `DEPOT_DIR`
   points into the run folder (the real one is the private research tree), and
   `SECRET_KEY` is a fresh random value (the seed's admin carries the prod admin's
@@ -134,7 +134,8 @@ here; the check above is what makes this safe.
 source "$RUN/env.sh" && cd "$W/backend" && heavy .venv/bin/python seed.py --test
 ```
 
-It refuses any other arguments. It empties every table, then builds the data through
+It refuses any other arguments, and any database not named `squiidwiki_test*` or
+`squiidwiki_verify_*`. It empties every table, then builds the data through
 the API in-process, so names, join tables, the death sync and the audit log behave as
 they do in the UI. The result: universe `metro-detroit` (Detroit, Ecorse, River Rouge),
 alliance Eastside Coalition, sets Ghost Gang, Seven Mile Boys, River Crew plus the

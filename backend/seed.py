@@ -3,8 +3,9 @@
 Usage (from backend/):
   python seed.py --test       # wipes + seeds DATABASE_URL_TEST
 
-Any other invocation refuses and exits 2. Mock data has no place in prod, and before
-2026-12-21 a run without --test (a typo, or --help) wrote it there.
+Any other invocation refuses, and so does a DATABASE_URL_TEST that names anything but a
+test or verify database: the wipe empties every table it finds. Mock data has no place
+in prod, and before 2026-12-21 a run without --test (a typo, or --help) wrote it there.
 
 The data goes in through the API itself (in-process, the way the test suite calls
 it), not as hand-built ORM rows: set and alliance names come out of their name
@@ -23,7 +24,7 @@ import uuid
 from collections.abc import AsyncGenerator
 
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import text
+from sqlalchemy import make_url, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -41,6 +42,8 @@ ADMIN_PASSWORD = "admin1234"
 # UUID of admin@squiidwiki.dev in prod: auth always reads prod, so the same id here
 # lets a prod login see this universe when the backend is toggled to test.
 PROD_ADMIN_ID = uuid.UUID("e44913fe-9a60-4ff6-9728-82abf2804c1a")
+# The only databases this script may empty.
+WIPEABLE = ("squiidwiki_test", "squiidwiki_verify_")
 
 
 def ym(year: int, month: int) -> dict:
@@ -259,6 +262,11 @@ async def seed(api: Api, session: AsyncSession) -> None:
 
 
 async def main() -> None:
+    db_name = make_url(settings.database_url_test).database or ""
+    if not db_name.startswith(WIPEABLE):
+        sys.exit(f"Refusing to wipe {db_name!r}: DATABASE_URL_TEST must name a test database.")
+    print(f"Database: {db_name}")
+
     engine = create_async_engine(settings.database_url_test, poolclass=NullPool)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
 
