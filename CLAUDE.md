@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - After making a UI or navigation change, state exactly: (1) what URL to visit, (2) what to click, (3) what to expect — then wait for user confirmation before declaring done
 - Never mark work complete based on type-checks or compilation alone; `tsc --noEmit` passing is necessary but not sufficient
+- **To check a change in the running app yourself, use the `verify` skill** (`.claude/skills/verify/SKILL.md`): its own backend and frontend on free ports, a throwaway database, a headless browser, then everything stopped. It never touches `squiidwiki_prod`, `:8001` or `frontend/dist`.
 - Do not move to the next task until the user confirms the fix works in the browser
 - **Frontend changes need `npm run build`** — the user serves the production build, not the Vite dev server. After any frontend edit, tell the user to run `npm run build` (from `frontend/`) before reloading.
 - After implementing something from `ideas.md`, **delete the entry**. That file's own header says "Open items only. Implemented ideas are in git history", and none of its 90 entries is ticked - so a `- [x]` there would be the first, and would misread as "still listed, therefore still open".
@@ -95,8 +96,7 @@ which it stopped being in May 2026. For local work use the commands below.
 PY=.venv/bin/python
 $PY -m uvicorn app.main:app --port 8001     # → http://localhost:8001/docs
 $PY -m alembic upgrade head                 # apply migrations to PROD DB (squiidwiki_prod)
-$PY seed.py --test                          # wipe + seed TEST DB
-$PY seed.py                                 # DANGER: writes mock data to PROD
+$PY seed.py --test                          # wipe + seed DATABASE_URL_TEST (any other call refuses)
 $PY -m pytest --cov                         # run tests
 $PY -m pip install -r requirements-dev.txt  # install deps
 
@@ -110,12 +110,12 @@ npx tsc --noEmit     # fast type check (misses unused-import errors)
 docker compose up -d
 ```
 
-`seed.py` parses no arguments beyond looking for `--test` in `sys.argv`, so
-`--help` or any typo is silently ignored and it runs against **prod**. Only
-`--test` truncates; a prod run inserts, and its single trailing commit means a
-mid-run failure rolls everything back (which is what saves you).
+`seed.py` runs only as exactly `seed.py --test`, and refuses anything else. Until
+2026-12-21 any other call (a typo, `--help`) wrote mock data into **prod**, and the
+script had not even imported since the citations rebuild. It now empties every table of
+`DATABASE_URL_TEST` and builds a small fictional universe through the API in-process.
 
-**Local admin login (after seed):** `admin@squiidwiki.dev` / `admin1234`. The seed.py-created user has a placeholder password hash and cannot log in — use the admin credentials instead.
+**Local admin login (after seed):** `admin@squiidwiki.dev` / `admin1234`.
 
 **Commit style:** recent history uses `feat(<scope>): <short summary>` (e.g. `feat(frontend): ...`, `fix: ...`) with a multi-line body describing what changed and why.
 

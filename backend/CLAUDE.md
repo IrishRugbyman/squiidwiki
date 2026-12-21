@@ -19,7 +19,7 @@ backend/app/
 
 - `/api/v1/{entity}` — JSON API; Pydantic `ReadDetail` on single-resource, `ListItem` on collections
 - All endpoints require auth; role checked per operation; universe_id always from query/body or path
-- Vite dev server proxies `/api` → `http://localhost:8001`. If frontend can't reach backend, **check that uvicorn started on :8001, not :8000.**
+- Vite dev server proxies `/api` → `http://localhost:8001` (the live service), or to `API_PROXY_TARGET` when set, which is how the `verify` skill points it at its own backend. If frontend can't reach backend, **check that uvicorn started on :8001, not :8000.**
 
 ## CRUD Conventions
 

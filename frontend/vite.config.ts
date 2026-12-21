@@ -14,7 +14,9 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      '/api': 'http://localhost:8001',
+      // 8001 is the live backend. The verify skill (.claude/skills/verify) starts its
+      // own backend on a free port and points the proxy there with API_PROXY_TARGET.
+      '/api': process.env.API_PROXY_TARGET ?? 'http://localhost:8001',
     },
   },
   build: {

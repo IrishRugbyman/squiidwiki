@@ -41,8 +41,9 @@ frontend/storybook-static/
 *.swp
 *.swo
 
-# Claude Code local settings
-.claude/
+# Claude Code local settings; project skills are shared and tracked
+.claude/*
+!.claude/skills/
 
 # Legacy Flask templates (migration reference only)
 _legacy/

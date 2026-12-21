@@ -44,7 +44,7 @@ cd backend && $PY -m pytest --cov
 cd frontend && npx tsc --noEmit
 ```
 
-**Default admin credentials (after seed):** check `backend/app/seed.py`
+**Test data:** `cd backend && $PY seed.py --test` wipes and seeds the test database (it refuses any other call); log in as `admin@squiidwiki.dev` / `admin1234`.
 
 ---
 
